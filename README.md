@@ -8,7 +8,11 @@ Juego propio de simulación de mundo para Android, con arte y código originales
 - Soltar humanos, ovejas, lobos, vacas, cerdos, gallinas, osos, ciervos y barcos y mirar cómo viven: los humanos comen, construyen casas, cultivos y castillos, navegan y se reproducen; los herbívoros pastan y huyen; lobos y osos cazan.
 - 4 reinos con nombre y color (Valle Verde, Río Azul, Monte Rosa, Bosque Claro) con épocas según su tamaño; pueden entrar en guerra y firmar la paz.
 - Enfermedades que se contagian, minimapa con salto tocándolo, sonidos propios con botón de silencio y estadísticas completas en 📊 Datos.
-- Zoom con pellizco, mover el mapa, pausa y velocidad x1/x2/x4.
+- Zoom con pellizco: al acercar se ven aldeanos y soldados medievales con túnica por reino, animales distinguibles, casas de madera y castillos con torres y banderas.
+- Menú moderno propio por categorías: Mundo, Seres, Construir, Poderes y Reinos.
+- NPC con roles e inteligencia propia (aldeano, granjero, constructor, soldado y explorador): buscan comida, huyen, se refugian/curan, construyen según necesidad y patrullan/pelean en guerra. Animales con manada, huida, caza al más débil, pasto/agua y descanso; barcos con ruta.
+- Sonidos propios sintetizados para poderes, desastres, clima y seres, con botón de silencio.
+- Mover el mapa, pausa y velocidad x1/x2/x4.
 - Guardar y cargar en 3 ranuras de mundos en el teléfono; se guarda solo al salir. El mundo de la v1.0.0 se sigue cargando.
 - Mundo procedural nuevo con un toque, con biomas de desierto y hielo polar.
 
