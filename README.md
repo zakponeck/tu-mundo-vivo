@@ -12,6 +12,7 @@ Juego propio de simulación de mundo para Android, con arte y código originales
 - Menú moderno propio por categorías: Mundo, Seres, Construir, Poderes y Reinos.
 - NPC con roles e inteligencia propia (aldeano, granjero, constructor, soldado y explorador): buscan comida, huyen, se refugian/curan, construyen según necesidad y patrullan/pelean en guerra. Animales con manada, huida, caza al más débil, pasto/agua y descanso; barcos con ruta.
 - Sonidos propios sintetizados para poderes, desastres, clima y seres, con botón de silencio.
+- v1.3.0: menú con iconos grandes por categorías, aldeas con caminos y límite de casas según población (las casas abandonadas en exceso se vuelven camino), etiquetas de reino pequeñas, textura pixel en el terreno, niños/ancianos/herramientas por rol e iconos de estado al zoom, sonidos con eco y ambiente, NPC que rodean agua/fuego, reparan ruinas, granjeros que replantan y guardado v3 que conserva rol/energía/objetivo (carga mundos v1/v2).
 - Mover el mapa, pausa y velocidad x1/x2/x4.
 - Guardar y cargar en 3 ranuras de mundos en el teléfono; se guarda solo al salir. El mundo de la v1.0.0 se sigue cargando.
 - Mundo procedural nuevo con un toque, con biomas de desierto y hielo polar.

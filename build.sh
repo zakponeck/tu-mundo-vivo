@@ -14,7 +14,7 @@ PLATFORM="$ANDROID_HOME/platforms/android-35/android.jar"
 "$BT/aapt2" link -o "$WORK/unsigned.apk" -I "$PLATFORM" -A app/src/main/assets \
   --manifest app/src/main/AndroidManifest.xml "$WORK/res.zip" \
   --java "$WORK/gen" --min-sdk-version 24 --target-sdk-version 35 \
-  --version-code 3 --version-name 1.2.0
+  --version-code 4 --version-name 1.3.0
 find app/src/main/java "$WORK/gen" -name '*.java' > "$WORK/sources.txt"
 javac -encoding UTF-8 -source 17 -target 17 -cp "$PLATFORM" -d "$WORK/classes" @"$WORK/sources.txt"
 "$BT/d8" --release --lib "$PLATFORM" --min-api 24 --output "$WORK" $(find "$WORK/classes" -name '*.class')
@@ -23,6 +23,6 @@ cd "$WORK"; zip -q unaligned.apk classes.dex
 "$BT/zipalign" -f -P 16 4 unaligned.apk aligned.apk
 "$BT/apksigner" sign --ks "$TMV_KEYSTORE_FILE" --ks-pass "pass:$TMV_KEYSTORE_PASSWORD" \
   --ks-key-alias "${TMV_KEY_ALIAS:-tumundovivo}" --key-pass "pass:$TMV_KEY_PASSWORD" \
-  --out "$ROOT/Tu-Mundo-Vivo-v1.2.0.apk" aligned.apk
-"$BT/apksigner" verify --print-certs "$ROOT/Tu-Mundo-Vivo-v1.2.0.apk" | grep -E "DN:|SHA-256"
-ls -l "$ROOT/Tu-Mundo-Vivo-v1.2.0.apk"
+  --out "$ROOT/Tu-Mundo-Vivo-v1.3.0.apk" aligned.apk
+"$BT/apksigner" verify --print-certs "$ROOT/Tu-Mundo-Vivo-v1.3.0.apk" | grep -E "DN:|SHA-256"
+ls -l "$ROOT/Tu-Mundo-Vivo-v1.3.0.apk"

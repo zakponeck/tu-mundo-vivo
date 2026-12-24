@@ -18,8 +18,8 @@ import java.util.*;
 public class MainActivity extends Activity {
     static final int W = 256, H = 256;
     // Terreno
-    static final byte DEEP=0, WATER=1, SAND=2, GRASS=3, FOREST=4, MOUNT=5, SNOW=6, LAVA=7, BURNT=8, HOUSE=9, FIELD=10, DESERT=11, ICE=12, VOLCANO=13, CASTLE=14;
-    static final int[] COLORS = {0xFF0B4F7A,0xFF1B7F9E,0xFFE8D29A,0xFF4CAF50,0xFF1E7A34,0xFF8D8D93,0xFFF4F7F7,0xFFFF5722,0xFF3A2E28,0xFFB5651D,0xFFD9B23C,0xFFF2C14E,0xFFBFEFFF,0xFF5D4037,0xFF7E57C2};
+    static final byte DEEP=0, WATER=1, SAND=2, GRASS=3, FOREST=4, MOUNT=5, SNOW=6, LAVA=7, BURNT=8, HOUSE=9, FIELD=10, DESERT=11, ICE=12, VOLCANO=13, CASTLE=14, PATH=15;
+    static final int[] COLORS = {0xFF0B4F7A,0xFF1B7F9E,0xFFE8D29A,0xFF4CAF50,0xFF1E7A34,0xFF8D8D93,0xFFF4F7F7,0xFFFF5722,0xFF3A2E28,0xFFB5651D,0xFFD9B23C,0xFFF2C14E,0xFFBFEFFF,0xFF5D4037,0xFF7E57C2,0xFFC2A878};
     static final String[] KINGDOMS = {"Valle Verde","Río Azul","Monte Rosa","Bosque Claro"};
     static final int[] TRIBE_COLORS = {0xFFFFE082,0xFF90CAF9,0xFFF48FB1,0xFFA5D6A7};
     // Herramientas
@@ -79,7 +79,7 @@ public class MainActivity extends Activity {
         topLp.setMargins(dp(8),dp(8),dp(8),dp(4)); top.setLayoutParams(topLp);
         top.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(this);
-        title.setText("🏰 Tu Mundo Vivo medieval");
+        title.setText("🏰 Tu Mundo Vivo medieval v1.3");
         title.setTextColor(Color.WHITE); title.setTextSize(19); title.setTypeface(Typeface.DEFAULT_BOLD);
         top.addView(title, new LinearLayout.LayoutParams(0,-2,1));
         Button info = smallBtn("ⓘ"); info.setOnClickListener(v->showInfo()); top.addView(info);
@@ -114,7 +114,7 @@ public class MainActivity extends Activity {
         LinearLayout catBar=new LinearLayout(this); catBar.setOrientation(LinearLayout.HORIZONTAL);
         catBar.setPadding(dp(2),dp(2),dp(2),dp(2));
         for(int i=0;i<CATEGORIES.length;i++){
-            final int idx=i; Button btn=chip(CATEGORIES[i]); btn.setTextSize(14);
+            final int idx=i; Button btn=bigChip(CATEGORIES[i]); btn.setTextSize(13);
             btn.setOnClickListener(v->{category=idx;sfx("click");refreshTools();});
             catBtns.add(btn);catBar.addView(btn);
         }
@@ -126,7 +126,7 @@ public class MainActivity extends Activity {
         bar.setPadding(dp(2),dp(3),dp(2),dp(3));
         for(int i=0;i<TOOLS.length;i++){
             final int idx=i;
-            Button btn = chip(TOOLS[i]);
+            Button btn = bigChip(TOOLS[i]);
             btn.setOnClickListener(v->{tool=idx;refreshTools();sfx("click");});
             toolBtns.add(btn); bar.addView(btn);
         }
@@ -166,6 +166,18 @@ public class MainActivity extends Activity {
         return b;
     }
     Button smallBtn(String s){Button b=chip(s);return b;}
+    // Botón grande estilo dock de simulador: icono arriba, nombre abajo (arte propio).
+    Button bigChip(String s){
+        int sp=s.indexOf(' ');
+        String label=sp>0?s.substring(0,sp)+"\n"+s.substring(sp+1):s;
+        Button b=new Button(this); b.setText(label); b.setTextSize(12); b.setAllCaps(false);
+        b.setSingleLine(false); b.setMaxLines(2); b.setGravity(Gravity.CENTER);
+        b.setMinWidth(dp(74)); b.setMinHeight(dp(62)); b.setTextColor(Color.WHITE);
+        b.setPadding(dp(4),dp(4),dp(4),dp(4)); b.setLineSpacing(0,0.95f);
+        GradientDrawableUnused(b,0xFF1D4A38);
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(78),dp(64)); lp.setMargins(dp(3),0,dp(3),0); b.setLayoutParams(lp);
+        return b;
+    }
     void GradientDrawableUnused(Button b,int color){
         android.graphics.drawable.GradientDrawable g=new android.graphics.drawable.GradientDrawable();
         g.setColor(color); g.setCornerRadius(dp(16)); g.setStroke(dp(1),0xFF527A63); b.setBackground(g);
@@ -174,7 +186,7 @@ public class MainActivity extends Activity {
         // Si el poder actual no está en la categoría, elige el primero de esa categoría.
         boolean inCat=false; for(int t:CATEGORY_TOOLS[category])if(t==tool)inCat=true;
         if(!inCat)tool=CATEGORY_TOOLS[category][0];
-        toolLabel.setText(CATEGORIES[category]+"  ·  "+TOOLS[tool]+"  ·  toca el mundo · pellizca para zoom medieval");
+        toolLabel.setText(CATEGORIES[category]+"  ·  "+TOOLS[tool]+"  ·  toca o arrastra · pellizca para zoom");
         for(int i=0;i<catBtns.size();i++)GradientDrawableUnused(catBtns.get(i),i==category?0xFFB7791F:0xFF243B31);
         java.util.HashSet<Integer> visible=new java.util.HashSet<>();
         for(int t:CATEGORY_TOOLS[category])visible.add(t);
@@ -185,7 +197,7 @@ public class MainActivity extends Activity {
     }
     void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
     void showInfo(){
-        new AlertDialog.Builder(this).setTitle("🌍 Tu Mundo Vivo v1.2.0 medieval")
+        new AlertDialog.Builder(this).setTitle("🌍 Tu Mundo Vivo v1.3.0 medieval")
             .setMessage("Juego propio de simulación: crea tierra, agua, bosques y montañas; suelta humanos, ovejas y lobos; provoca fuego, rayos y meteoros y mira cómo vive tu mundo.\n\n"
             +"• Pellizca con dos dedos para zoom y arrastra con ✋ Mover.\n"
             +"• Los humanos buscan comida, construyen casas y cultivos y se reproducen.\n"
@@ -201,7 +213,8 @@ public class MainActivity extends Activity {
             +"• Sonidos propios sintetizados para poderes, desastres, clima y seres; se apagan con 🔊 Sonido.\n"
             +"• Menú moderno por categorías: Mundo, Seres, Construir, Poderes y Reinos.\n"
             +"• NPC con roles (aldeano, granjero, constructor, soldado y explorador): buscan comida, huyen del peligro, se curan en su aldea, construyen según necesidad y en guerra los soldados pelean y los demás se refugian.\n"
-            +"• Animales con manada, huida, caza al más débil, búsqueda de pasto/agua y descanso; barcos con ruta propia.\n\n"
+            +"• Animales con manada, huida, caza al más débil, búsqueda de pasto/agua y descanso; barcos con ruta propia.\n"
+            +"• v1.3: menú con iconos grandes, aldeas con caminos y casas con límite según población (ya no 400 casas pegadas), etiquetas de reino pequeñas, niños/ancianos y herramientas por rol al zoom, sonidos con eco y ambiente, y NPC que rodean agua/fuego, reparan ruinas y vuelven a casa.\n\n"
             +"Sin anuncios, sin cuentas y sin internet.\nCréditos: zakponeck · vargvikernes05@gmail.com")
             .setPositiveButton("¡A crear!",null).show();
     }
@@ -271,7 +284,9 @@ public class MainActivity extends Activity {
                     case "nacimiento": notes=new int[][]{{784,80,0},{988,110,0}};break;
                     default: notes=new int[][]{{660,100,0}};
                 }
+                double pitch=0.94+Math.random()*0.12;
                 int total=0; for(int[] n:notes)total+=sr*n[1]/1000;
+                total+=sr/6; // cola de eco medieval
                 short[] pcm=new short[total]; int pos=0; double phase=0; Random nr=new Random(kind.hashCode());
                 for(int[] n:notes){
                     int len=sr*n[1]/1000;
@@ -280,15 +295,17 @@ public class MainActivity extends Activity {
                         double v;
                         if(n[0]==0||n[2]==2){
                             v=(nr.nextDouble()*2-1)*(n[2]==2?0.75:0.45);
-                            if(n[0]>0){phase+=2*Math.PI*n[0]/sr;v=v*0.45+Math.sin(phase)*0.35;}
+                            if(n[0]>0){phase+=2*Math.PI*n[0]*pitch/sr;v=v*0.45+Math.sin(phase)*0.35;}
                         }else{
-                            phase+=2*Math.PI*n[0]/sr;
+                            phase+=2*Math.PI*n[0]*pitch/sr;
                             v=n[2]==1?(2/Math.PI)*Math.asin(Math.sin(phase)):Math.sin(phase);
-                            v+=0.18*Math.sin(phase*2);
+                            v+=0.18*Math.sin(phase*2)+0.07*Math.sin(phase*3);
                         }
                         pcm[pos]=(short)(Math.max(-1,Math.min(1,v*env))*32767*vol);
                     }
                 }
+                int echo=sr/9;
+                for(int i=echo;i<total;i++)pcm[i]=(short)Math.max(-32767,Math.min(32767,pcm[i]+pcm[i-echo]*0.28f));
                 AudioTrack track=new AudioTrack.Builder()
                     .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
@@ -362,7 +379,7 @@ public class MainActivity extends Activity {
     int idx(int x,int y){return y*W+x;}
     boolean in(int x,int y){return x>=0&&y>=0&&x<W&&y<H;}
     byte at(int x,int y){return in(x,y)?tiles[idx(x,y)]:DEEP;}
-    boolean land(int x,int y){byte t=at(x,y);return t==SAND||t==GRASS||t==FOREST||t==FIELD||t==HOUSE||t==BURNT||t==DESERT||t==ICE||t==CASTLE;}
+    boolean land(int x,int y){byte t=at(x,y);return t==SAND||t==GRASS||t==FOREST||t==FIELD||t==HOUSE||t==BURNT||t==DESERT||t==ICE||t==CASTLE||t==PATH;}
     boolean waterTile(int x,int y){byte t=at(x,y);return t==WATER||t==DEEP;}
     boolean walkable(int x,int y){byte t=at(x,y);return land(x,y)&&fire[idx(x,y)]==0;}
 
@@ -554,7 +571,7 @@ public class MainActivity extends Activity {
         if(soundOn&&!paused&&!ents.isEmpty()&&System.currentTimeMillis()>nextAmbient){
             Ent e=ents.get(rnd.nextInt(ents.size()));
             boolean war=false; if(e.type==0)for(int o=0;o<4;o++)if(wars[e.tribe][o])war=true;
-            sfx(war&&rnd.nextBoolean()?"espada":entSound(e.type),0.20f);
+            sfx(war&&rnd.nextBoolean()?"espada":rnd.nextFloat()<0.22f?(weather==1?"lluvia":weather==2?"nevada":"bosque"):entSound(e.type),0.16f);
             nextAmbient=System.currentTimeMillis()+4500+rnd.nextInt(5000);
         }
         world.invalidate(); updateStats();
@@ -602,6 +619,9 @@ public class MainActivity extends Activity {
                 }
             }else if(tiles[id]==VOLCANO){
                 if(rnd.nextFloat()<0.00035f)erupt(x,y);
+            }else if(tiles[id]==HOUSE&&owner[id]>=1&&owner[id]<=4&&rnd.nextFloat()<0.002f){
+                int tr=owner[id]-1,pop=0; for(Ent o:ents)if(o.type==0&&o.tribe==tr)pop++;
+                if(tribeHousesCache[tr]>pop+24){tiles[id]=PATH;owner[id]=0;} // casa abandonada -> camino
             }else if(tiles[id]==BURNT&&rnd.nextFloat()<0.01f)tiles[id]=GRASS;
             else if(tiles[id]==GRASS&&rnd.nextFloat()<0.004f){
                 int nx=x+rnd.nextInt(3)-1,ny=y+rnd.nextInt(3)-1;
@@ -657,7 +677,7 @@ public class MainActivity extends Activity {
                     if(goTarget(e,hs))moved=true;
                 }
                 if(!moved||e.state==1||e.state==2||e.state==3){
-                    if(at(ex,ey)==FIELD&&e.hunger>25){e.hunger=0;tiles[idx(ex,ey)]=GRASS;owner[idx(ex,ey)]=0;}
+                    if(at(ex,ey)==FIELD&&e.hunger>25){e.hunger=0;tiles[idx(ex,ey)]=e.role==1&&rnd.nextFloat()<0.5f?FIELD:GRASS;if(tiles[idx(ex,ey)]==GRASS)owner[idx(ex,ey)]=0;}
                     else if(at(ex,ey)==FOREST&&e.hunger>60&&rnd.nextFloat()<0.3f)e.hunger-=40;
                     else if(e.hunger>70&&rnd.nextFloat()<0.05f){
                         Ent food=nearestOf(e,new int[]{5,4,1},7);
@@ -665,7 +685,16 @@ public class MainActivity extends Activity {
                     }
                     float buildP=e.role==2?0.006f:e.role==0?0.0016f:0.0005f;
                     float farmP=e.role==1?0.006f:0.0012f;
-                    if(rnd.nextFloat()<buildP&&at(ex,ey)==GRASS&&nearTile(ex,ey,HOUSE,10)<14){tiles[idx(ex,ey)]=HOUSE;owner[idx(ex,ey)]=(byte)(e.tribe+1);}
+                    int popTribe=0; for(Ent o:ents)if(o.type==0&&o.tribe==e.tribe)popTribe++;
+                    int houseCap=popTribe/2+8;
+                    if(e.role==2&&at(ex,ey)==BURNT&&rnd.nextFloat()<0.02f){tiles[idx(ex,ey)]=HOUSE;owner[idx(ex,ey)]=(byte)(e.tribe+1);sfx("casa",0.18f);}
+                    else if(rnd.nextFloat()<buildP&&(at(ex,ey)==GRASS||at(ex,ey)==PATH)&&tribeHousesCache[e.tribe]<houseCap&&nearTile(ex,ey,HOUSE,2)<=2&&nearTile(ex,ey,HOUSE,6)<10){
+                        tiles[idx(ex,ey)]=HOUSE;owner[idx(ex,ey)]=(byte)(e.tribe+1);
+                        // Camino de tierra frente a la casa: aldeas con calles, no bloques pegados
+                        int[][] dirs={{1,0},{-1,0},{0,1},{0,-1}};
+                        for(int[] d:dirs){int px=ex+d[0],py=ey+d[1];
+                            if(in(px,py)&&at(px,py)==GRASS&&rnd.nextFloat()<0.8f)tiles[idx(px,py)]=PATH;}
+                    }
                     else if(rnd.nextFloat()<(e.role==2?0.0016f:0.00035f)&&at(ex,ey)==GRASS&&tribeHousesCache[e.tribe]>=8&&nearTile(ex,ey,CASTLE,14)==0){tiles[idx(ex,ey)]=CASTLE;owner[idx(ex,ey)]=(byte)(e.tribe+1);}
                     else if(rnd.nextFloat()<farmP&&(at(ex,ey)==GRASS||at(ex,ey)==DESERT)){tiles[idx(ex,ey)]=FIELD;owner[idx(ex,ey)]=(byte)(e.tribe+1);}
                     else if(rnd.nextFloat()<0.0004f&&nearWater(ex,ey)&&ents.size()<900){
@@ -866,8 +895,14 @@ public class MainActivity extends Activity {
     Ent nearest(Ent e,int type,int r){Ent best=null;int bd=r*r;for(Ent o:ents){if(o.type!=type)continue;int d=dist2((int)o.x,(int)o.y,(int)e.x,(int)e.y);if(d<bd){bd=d;best=o;}}return best;}
     void moveToward(Ent e,float tx,float ty,float sp){
         float dx=tx-e.x,dy=ty-e.y;float m=(float)Math.sqrt(dx*dx+dy*dy);if(m<0.1f)return;
-        float nx=e.x+dx/m*sp,ny=e.y+dy/m*sp;
-        if(in((int)nx,(int)ny)&&walkable((int)nx,(int)ny)){e.x=nx;e.y=ny;}
+        float ux=dx/m,uy=dy/m;
+        float boost=(in((int)e.x,(int)e.y)&&at((int)e.x,(int)e.y)==PATH)?1.25f:1f; // por el camino va más rápido
+        float[][] tries={{ux,uy},{-uy,ux},{uy,-ux},{ux*0.7f-uy*0.7f,uy*0.7f+ux*0.7f},{ux*0.7f+uy*0.7f,uy*0.7f-ux*0.7f}};
+        for(float[] t:tries){
+            float nx=e.x+t[0]*sp*boost,ny=e.y+t[1]*sp*boost;
+            if(in((int)nx,(int)ny)&&walkable((int)nx,(int)ny)){e.x=nx;e.y=ny;return;}
+        }
+        e.think=Math.min(e.think,4); // bloqueado: repensar pronto otro objetivo
     }
 
     // ---------- Guardar / cargar (3 ranuras, compatible con v1.0.0) ----------
@@ -875,13 +910,14 @@ public class MainActivity extends Activity {
     File slotFile(){return new File(getFilesDir(),"mundo-vivo-"+slot+".save");}
     void saveWorld(){
         try(DataOutputStream o=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(slotFile())))){
-            o.writeInt(2); o.writeLong(tick); o.write(tiles); o.write(fire); o.write(owner);
+            o.writeInt(3); o.writeLong(tick); o.write(tiles); o.write(fire); o.write(owner);
             o.writeInt(weather); o.writeInt(weatherTimer);
             o.writeLong(births); o.writeLong(deaths); o.writeLong(disasters); o.writeLong(warsStarted); o.writeInt(maxPop);
             for(int i=0;i<4;i++)for(int j=0;j<4;j++)o.writeBoolean(wars[i][j]);
             o.writeInt(ents.size());
             for(Ent e:ents){o.writeInt(e.type);o.writeFloat(e.x);o.writeFloat(e.y);o.writeFloat(e.hp);
-                o.writeFloat(e.age);o.writeFloat(e.hunger);o.writeInt(e.tribe);o.writeInt(e.sick);}
+                o.writeFloat(e.age);o.writeFloat(e.hunger);o.writeInt(e.tribe);o.writeInt(e.sick);
+                o.writeInt(e.role);o.writeFloat(e.energy);o.writeFloat(e.tx);o.writeFloat(e.ty);o.writeInt(e.state);}
         }catch(Exception ignored){}
     }
     boolean loadWorld(){
@@ -889,9 +925,9 @@ public class MainActivity extends Activity {
         if(!f.exists()&&slot==1)f=saveFile(); // mundo de v1.0.0
         if(!f.exists())return false;
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(new FileInputStream(f)))){
-            int ver=in.readInt(); if(ver!=1&&ver!=2)return false;
+            int ver=in.readInt(); if(ver<1||ver>3)return false;
             tick=in.readLong(); in.readFully(tiles); in.readFully(fire);
-            if(ver==2){
+            if(ver>=2){
                 in.readFully(owner); weather=in.readInt(); weatherTimer=in.readInt();
                 births=in.readLong(); deaths=in.readLong(); disasters=in.readLong(); warsStarted=in.readLong(); maxPop=in.readInt();
                 for(int i=0;i<4;i++)for(int j=0;j<4;j++)wars[i][j]=in.readBoolean();
@@ -903,7 +939,8 @@ public class MainActivity extends Activity {
             int n=in.readInt(); ents.clear();
             for(int i=0;i<n;i++){Ent e=new Ent(in.readInt(),in.readFloat(),in.readFloat(),0);
                 e.hp=in.readFloat();e.age=in.readFloat();e.hunger=in.readFloat();e.tribe=in.readInt();
-                if(ver==2)e.sick=in.readInt();
+                if(ver>=2)e.sick=in.readInt();
+                if(ver>=3){e.role=in.readInt();e.energy=in.readFloat();e.tx=in.readFloat();e.ty=in.readFloat();e.state=in.readInt();}
                 ents.add(e);}
             if(world!=null)world.resetView();
             return true;
@@ -926,6 +963,16 @@ public class MainActivity extends Activity {
             if(scale==0)scale=fit();
             for(int i=0;i<tiles.length;i++){
                 int col=COLORS[tiles[i]];
+                int vx=i%W,vy=i/W; int hash=(vx*73856093)^(vy*19349663);
+                byte tt=tiles[i];
+                if(tt==GRASS)col=(hash&7)==0?0xFF43A047:(hash&7)==1?0xFF66BB6A:0xFF4CAF50;
+                else if(tt==FOREST)col=(hash&3)==0?0xFF14532D:0xFF1E7A34;
+                else if(tt==WATER)col=((vx+vy+(int)(tick/6))%9==0)?0xFF29B6F6:0xFF1B7F9E;
+                else if(tt==DEEP)col=(hash&15)==0?0xFF0D5C86:0xFF0B4F7A;
+                else if(tt==SAND)col=(hash&7)==0?0xFFF0DFA8:0xFFE8D29A;
+                else if(tt==FIELD)col=(vy%2==0)?0xFFD9B23C:0xFFB98A2E;
+                else if(tt==HOUSE)col=0xFFA9713F;
+                else if(tt==PATH)col=(hash&7)==0?0xFFB79A68:0xFFC2A878;
                 if(fire[i]>0)col=((tick+i)%2==0)?0xFFFF9800:0xFFFF5722;
                 pixels[i]=col;
             }
@@ -938,7 +985,9 @@ public class MainActivity extends Activity {
             float s=Math.max(1.4f,2.2f/Math.max(1f,zoom));
             if(zoom>1.75f)drawMedievalTiles(c);
             int[] entColors={0,0xFFFFFFFF,0xFF424242,0xFF8D6E63,0xFFF8BBD0,0xFFFFF59D,0xFF5D4037,0xFFBCAAA4,0xFF6D4C41};
+            float viewL=-offX/scale-3,viewR=(getWidth()-offX)/scale+3,viewT=-offY/scale-3,viewB=(getHeight()-offY)/scale+3;
             for(Ent e:ents){
+                if(e.x<viewL||e.x>viewR||e.y<viewT||e.y>viewB)continue;
                 if(zoom>1.75f){drawMedievalEnt(c,e);continue;}
                 float es=e.type==5?s*0.65f:e.type==3||e.type==6||e.type==8?s*1.35f:s;
                 entPaint.setColor(e.type==0?TRIBE_COLORS[e.tribe&3]:entColors[Math.min(8,e.type)]);
@@ -947,15 +996,15 @@ public class MainActivity extends Activity {
                 c.drawRect(e.x-es/4,e.y-es/2,e.x+es/4,e.y-es/6,entPaint);
                 if(e.sick>0){entPaint.setColor(0xFF76FF03);c.drawCircle(e.x+es/2,e.y-es/2,Math.max(0.5f,es/4),entPaint);}
             }
-            // Etiquetas de reinos sobre su centro de casas
-            if(scale/fit()>1.6f){
-                entPaint.setTextSize(5f); entPaint.setTypeface(Typeface.DEFAULT_BOLD); entPaint.setTextAlign(Paint.Align.CENTER);
+            // Etiquetas de reinos pequeñas (antes tapaban el mapa al zoom)
+            if(zoom>1.6f&&zoom<6.5f){
+                entPaint.setTextSize(Math.max(1.5f,3.2f/zoom)); entPaint.setTypeface(Typeface.DEFAULT_BOLD); entPaint.setTextAlign(Paint.Align.CENTER);
                 for(int tr=0;tr<4;tr++){
-                    long sx=0,sy=0; int cnt=0;
-                    for(int i=0;i<tiles.length;i++)if((tiles[i]==HOUSE||tiles[i]==CASTLE)&&owner[i]==tr+1){sx+=i%W;sy+=i/W;cnt++;}
-                    if(cnt>=2){
-                        float lx=sx/(float)cnt, ly=sy/(float)cnt-4;
-                        entPaint.setColor(0xAA000000); c.drawText(KINGDOMS[tr],lx+0.3f,ly+0.3f,entPaint);
+                    if(tribeHousesCache[tr]>=2){
+                        float lx=tribeCx[tr], ly=tribeCy[tr]-3;
+                        float tw=entPaint.measureText(KINGDOMS[tr]);
+                        entPaint.setColor(0x99000000);
+                        c.drawRoundRect(new RectF(lx-tw/2-0.7f,ly-entPaint.getTextSize()-0.4f,lx+tw/2+0.7f,ly+0.5f),0.6f,0.6f,entPaint);
                         entPaint.setColor(TRIBE_COLORS[tr]); c.drawText(KINGDOMS[tr],lx,ly,entPaint);
                     }
                 }
@@ -1027,6 +1076,8 @@ public class MainActivity extends Activity {
                     rect(c,0xFFFFE082,x+0.46f,y+0.44f,x+0.54f,y+0.56f);
                     line(c,0xFF4E342E,x+0.5f,y+0.02f,x+0.5f,y+0.34f,0.05f);
                     tri(c,banner,x+0.5f,y+0.03f,x+0.5f,y+0.24f,x+0.82f,y+0.14f);
+                }else if(t==PATH){
+                    circ(c,0xFFB79A68,x+0.3f,y+0.35f,0.10f);circ(c,0xFFA98B5C,x+0.68f,y+0.66f,0.12f);
                 }else if(t==FIELD){
                     for(int i=0;i<4;i++)line(c,i%2==0?0xFF8BC34A:0xFFFFC53D,x+0.12f,y+0.18f+i*0.2f,x+0.88f,y+0.12f+i*0.2f,0.09f);
                 }else if(t==MOUNT){
@@ -1057,7 +1108,10 @@ public class MainActivity extends Activity {
             entPaint.setColor(0x55000000);
             c.drawOval(new RectF(x-0.42f,y+0.38f,x+0.42f,y+0.58f),entPaint);
             if(e.type==0){
-                boolean soldier=false; for(int o=0;o<4;o++)if(wars[e.tribe][o])soldier=true;
+                boolean atWar=false; for(int o=0;o<4;o++)if(wars[e.tribe][o])atWar=true;
+                boolean soldier=e.role==3&&(atWar||e.state==7);
+                float ageScale=e.age<12?0.68f:e.age>62?0.92f:1f;
+                c.save(); c.translate(x,y+0.5f); c.scale(ageScale,ageScale); c.translate(-x,-(y+0.5f));
                 int tunic=TRIBE_COLORS[e.tribe&3];
                 // Piernas y botas medievales animadas
                 line(c,0xFF4E342E,x-0.13f,y+0.18f,x-0.18f+step*0.10f,y+0.48f,0.13f);
@@ -1092,6 +1146,26 @@ public class MainActivity extends Activity {
                 }
                 circ(c,0xFF263238,x-0.08f,y-0.62f+bob,0.035f);
                 circ(c,0xFF263238,x+0.08f,y-0.62f+bob,0.035f);
+                if(e.age>62){tri(c,0xFFEEEEEE,x,y-0.38f+bob,x-0.14f,y-0.58f+bob,x+0.14f,y-0.58f+bob);} // barba anciano
+                if(!soldier){ // herramienta según rol
+                    if(e.role==1){line(c,0xFF8D6E63,x+flip*0.43f,y+0.10f,x+flip*0.66f,y+0.44f,0.07f);
+                        line(c,0xFFB0BEC5,x+flip*0.60f,y+0.38f,x+flip*0.78f,y+0.34f,0.07f);} // azada granjero
+                    else if(e.role==2){line(c,0xFF8D6E63,x+flip*0.43f,y+0.10f,x+flip*0.62f,y-0.14f,0.07f);
+                        rect(c,0xFF78909C,x+flip*0.52f-0.10f,y-0.30f,x+flip*0.52f+0.14f,y-0.12f);} // martillo
+                    else if(e.role==4){line(c,0xFF6D4C41,x+flip*0.46f,y+0.30f,x+flip*0.46f,y-0.48f,0.06f);} // bastón explorador
+                    else if(e.role==3){line(c,0xFF8D6E63,x+flip*0.43f,y+0.20f,x+flip*0.60f,y-0.52f,0.06f);
+                        tri(c,0xFFECEFF1,x+flip*0.60f,y-0.70f,x+flip*0.52f,y-0.46f,x+flip*0.68f,y-0.46f);} // lanza patrulla
+                }
+                c.restore();
+                // Icono de estado al zoom fuerte: hambre, huida, descanso, trabajo
+                if(scale/fit()>3.2f){
+                    String icon=e.sick>0?"🦠":e.state==5?"!":e.state==8?"Z":e.hunger>65?"🍞":e.state==1?"🍞":e.state==7?"⚔":"";
+                    if(!icon.isEmpty()){
+                        entPaint.setTextSize(0.62f);entPaint.setTextAlign(Paint.Align.CENTER);
+                        entPaint.setColor(0xCCFFFFFF);c.drawCircle(x+0.55f,y-0.95f,0.34f,entPaint);
+                        c.drawText(icon,x+0.55f,y-0.74f,entPaint);entPaint.setTextAlign(Paint.Align.LEFT);
+                    }
+                }
             }else if(e.type==8){
                 // Barco medieval con vela y bandera del reino
                 tri(c,0xFF6D4C41,x-0.62f,y+0.12f,x+0.62f,y+0.12f,x+0.38f,y+0.48f);
